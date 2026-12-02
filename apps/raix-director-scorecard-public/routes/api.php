@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 use Apps\RaixDirectorScorecardPublic\Controllers\Admin\RecordsApiController;
 use Apps\RaixDirectorScorecardPublic\Controllers\Admin\RequestsApiController;
+use Apps\RaixDirectorScorecardPublic\Controllers\Admin\SettingsApiController;
 use Apps\RaixDirectorScorecardPublic\Controllers\Public\ScorecardApiController;
 
 $router->post('/api/scorecards', [ScorecardApiController::class, 'save'], 'dsp.api.scorecards');
@@ -46,3 +47,10 @@ $router->post('/api/admin/requests/{id}/identity', [RequestsApiController::class
 $router->post('/api/admin/requests/{id}/record', [RequestsApiController::class, 'correctRecord'], 'dsp.api.requests.record');
 $router->post('/api/admin/requests/{id}/restrict', [RequestsApiController::class, 'restrict'], 'dsp.api.requests.restrict');
 $router->post('/api/admin/requests/{id}/delete', [RequestsApiController::class, 'destroy'], 'dsp.api.requests.delete');
+
+/*
+ * The admin password, for the Settings view inside the page (the same
+ * served-page patch). The same rules as the console's Settings screen.
+ */
+$router->get('/api/admin/settings', [SettingsApiController::class, 'show'], 'dsp.api.settings');
+$router->post('/api/admin/settings/password', [SettingsApiController::class, 'updatePassword'], 'dsp.api.settings.password');

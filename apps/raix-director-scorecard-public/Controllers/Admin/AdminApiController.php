@@ -31,8 +31,13 @@ abstract class AdminApiController extends Controller
         return new RecordStore($this->app);
     }
 
-    /** Null when the caller is signed in to THIS app's admin with $capability. */
-    protected function gate(string $capability, bool $write = false): ?Response
+    /**
+     * Null when the caller is signed in to THIS app's admin with $capability.
+     *
+     * $changingPassword lets the one endpoint that changes the password through
+     * while a password change is being forced — otherwise it could never be done.
+     */
+    protected function gate(string $capability, bool $write = false, bool $changingPassword = false): ?Response
     {
         if (!$this->sameSite()) {
             return Response::json(['error' => 'Cross-site requests are refused.'], 403);
@@ -42,7 +47,7 @@ abstract class AdminApiController extends Controller
             return Response::json(['error' => 'Sign in to the admin to continue.'], 401);
         }
 
-        if (Auth::mustChangePassword()) {
+        if (!$changingPassword && Auth::mustChangePassword()) {
             return Response::json(['error' => 'Change your password to continue.'], 403);
         }
 

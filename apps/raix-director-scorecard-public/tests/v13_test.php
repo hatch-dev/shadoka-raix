@@ -85,8 +85,12 @@ return static function (Assert $t): void {
         $t->true('patch: the profile form subgrid has a row for the field error', str_contains($b[132], 'grid-row:span 4;') && !str_contains($served, 'grid-row:span 3;'));
         $t->same('line 922 names this app\'s /api', "const API_BASE='/RAIX/{$app->slug}/api';\r", $b[921]);
         $t->same('the supplied page makes exactly five fetch( calls, all fetch(API_BASE+', [5, 5], [substr_count($supplied, 'fetch('), substr_count($supplied, 'fetch(API_BASE+')]);
-        $t->same('served: every other fetch( is a staff patch (sign-in fetch(RAIX_ADMIN+, Requests fetch(RQ +)',
-            substr_count($served, 'fetch(') - 5, substr_count($served, 'fetch(RAIX_ADMIN+') + substr_count($served, 'fetch(RQ +'));
+        $t->same('served: every other fetch( is a staff patch (sign-in fetch(RAIX_ADMIN+, Requests fetch(RQ +, Settings fetch(ST +)',
+            substr_count($served, 'fetch(') - 5, substr_count($served, 'fetch(RAIX_ADMIN+') + substr_count($served, 'fetch(RQ +') + substr_count($served, 'fetch(ST +'));
+        $t->true("served: the Settings script only calls this app's own API", str_contains($served, "var ST = API_BASE + '/admin';"));
+        $t->true('served: the admin menu has a Settings entry that opens the in-page view', str_contains($b[329], '<button data-v="settings" class="admin-only" onclick="raixSettings()">Settings</button>'));
+        $t->true('served: the Settings view exists and is the console\'s screen ("Admin password" card)',
+            str_contains($b[379], 'id="view-settings"') && str_contains($b[2177], 'window.raixSettings') && str_contains($b[2177], 'Admin password') && str_contains($b[2177], 'pw-meter'));
         $t->true("served: the Requests script only calls this app's own API", str_contains($served, "var RQ = API_BASE + '/admin/requests';"));
         $t->true('served: the Requests view exists and its script is inlined on the </body> line',
             str_contains($b[379], 'id="view-requests"') && str_contains($b[2177], 'window.raixRequests') && str_ends_with(rtrim($b[2177], "\r"), '</script></body>'));

@@ -92,11 +92,24 @@ final class ScorecardPage
                 . '<button data-v="analytics" class="admin-only" onclick="go(\'analytics\')">Analytics</button>',
             'the admin menu gains Requests (C4)',
         ],
+        /*
+         * Settings: the admin password, the same screen as the admin console's
+         * Settings and the other scorecards' pages (owner's request, 2 Dec
+         * 2026). Rendered by page/patches/requests.js, talking to
+         * SettingsApiController.
+         */
+        330 => [
+            '<button class="admin-only" onclick="seederForm()">Data seeder</button>',
+            '<button class="admin-only" onclick="seederForm()">Data seeder</button>'
+                . '<button data-v="settings" class="admin-only" onclick="raixSettings()">Settings</button>',
+            'the admin menu gains Settings (the admin password)',
+        ],
         380 => [
             '<section class="view" id="view-data"><div class="wrap" id="dataRoot" style="padding-top:40px;padding-bottom:80px"></div></section>',
             '<section class="view" id="view-data"><div class="wrap" id="dataRoot" style="padding-top:40px;padding-bottom:80px"></div></section>'
-                . '<section class="view" id="view-requests"><div class="wrap" id="rqRoot" style="padding-top:40px;padding-bottom:80px"></div></section>',
-            'the view the Requests screen renders into',
+                . '<section class="view" id="view-requests"><div class="wrap" id="rqRoot" style="padding-top:40px;padding-bottom:80px"></div></section>'
+                . '<section class="view" id="view-settings"><div class="wrap" id="stRoot" style="padding-top:40px;padding-bottom:80px"></div></section>',
+            'the views the Requests and Settings screens render into',
         ],
         1483 => [
             ":`style=\"--c:\${lv?lv.c:'var(--stone)'}\"`}>",
@@ -109,7 +122,7 @@ final class ScorecardPage
         2178 => [
             '</body>',
             '<script>{{REQUESTS_JS}}</script></body>',
-            'the Requests view\'s script (page/patches/requests.js)',
+            'the Requests and Settings views\' script (page/patches/requests.js)',
         ],
         984 => [
             "function exitAdmin(){ adminOK=false;",

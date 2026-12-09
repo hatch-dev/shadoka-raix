@@ -25,17 +25,20 @@
 SHELL=/bin/sh
 PATH=/usr/local/bin:/usr/bin:/bin
 RAIX=/var/www/shadoka.com/public_html/RAIX
-PHP=/usr/bin/php
+# Pin the PHP the site runs (8.3 on shadoka.com), never the bare /usr/bin/php:
+# that follows the newest PHP installed, and when 8.5 arrived without
+# pdo_mysql on 22 Oct 2026 every job failed with "could not find driver".
+PHP=/usr/bin/php8.3
 
 # m  h  dom mon dow  user      command
 20  3  *   *   *    www-data  $PHP $RAIX/apps/ai-sovereignty-scorecard/scripts/retention.php       >> $RAIX/storage/logs/retention-$(date +\%F).log 2>&1
 25  3  *   *   *    www-data  $PHP $RAIX/apps/enterprise-ai-scorecard/scripts/retention.php        >> $RAIX/storage/logs/retention-$(date +\%F).log 2>&1
 30  3  *   *   *    www-data  $PHP $RAIX/apps/raix-director-scorecard-public/scripts/retention.php >> $RAIX/storage/logs/retention-$(date +\%F).log 2>&1
 35  3  *   *   *    www-data  $PHP $RAIX/apps/ai-executive-readiness-scorecard/scripts/retention.php >> $RAIX/storage/logs/retention-$(date +\%F).log 2>&1
-40  3  *   *   *    www-data  $PHP $RAIX/apps/human-edge-scorecard/scripts/retention.php             >> $RAIX/storage/logs/retention-$(date +%F).log 2>&1
+40  3  *   *   *    www-data  $PHP $RAIX/apps/human-edge-scorecard/scripts/retention.php             >> $RAIX/storage/logs/retention-$(date +\%F).log 2>&1
 
 # Optional, C3 backups: delete manual snapshots of the scorecard data before
 # day 29. Needs the AWS CLI and credentials on this server (an instance role
 # with the backup/rds/ec2/lightsail rights the script uses). Fill in the
 # resources first — see scripts/ops/README.md — and uncomment.
-# 40 3 * * *  www-data  $PHP $RAIX/scripts/ops/aws-backup-retention.php --region=us-east-1 --rds=CHANGE-ME --apply >> $RAIX/storage/logs/retention-$(date +\%F).log 2>&1
+# 45 3 * * *  www-data  $PHP $RAIX/scripts/ops/aws-backup-retention.php --region=us-east-1 --rds=CHANGE-ME --apply >> $RAIX/storage/logs/retention-$(date +\%F).log 2>&1

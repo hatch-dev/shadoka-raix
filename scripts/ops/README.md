@@ -11,19 +11,35 @@ The scripts never change anything without `--apply`. Run them once without it an
 
 Requirements:
 
-- PHP CLI, the same PHP that runs the site.
+- PHP CLI, the same PHP that runs the site, called by its versioned name: `/usr/bin/php8.3` on shadoka.com. The bare `php` follows the newest PHP installed, which may lack `pdo_mysql`. On 22 Oct 2026 it moved to PHP 8.5, and every job failed with `could not find driver` until 9 Dec. In the commands below, `php` means the versioned binary.
 - For steps 3 and 4, the [AWS CLI v2](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), signed in to the production account. Use an instance role, or `aws configure` with a named staff user.
 - The region is the United States region the scorecard data is in (C1). The scripts refuse any other region.
 
 ## 1. The daily deletion job (C3)
 
 ```sh
-sudo cp scripts/ops/server/raix-retention.cron /etc/cron.d/raix-retention
-sudo chmod 644 /etc/cron.d/raix-retention
+sudo cp /etc/cron.d/raix-retention /var/backups/raix-retention.cron.$(date -u +%Y%m%dT%H%M%SZ)   # if one is installed
+sudo install -o root -g root -m 644 scripts/ops/server/raix-retention.cron /etc/cron.d/raix-retention
 sudoedit /etc/cron.d/raix-retention     # check RAIX=, PHP= and the user column (www-data / apache)
 ```
 
-The cron file runs each app's `scripts/retention.php` every night at 03:20, 03:25 and 03:30.
+Copy the file from git (`git show origin/main:scripts/ops/server/raix-retention.cron`) or a Linux checkout, never from a Windows working copy. Git on Windows can give it CRLF line endings, and then cron breaks every line.
+
+The cron file runs each app's `scripts/retention.php` every night (times are UTC):
+
+| Time  | App |
+|-------|-----|
+| 03:20 | `ai-sovereignty-scorecard` |
+| 03:25 | `enterprise-ai-scorecard` |
+| 03:30 | `raix-director-scorecard-public` |
+| 03:35 | `ai-executive-readiness-scorecard` |
+| 03:40 | `human-edge-scorecard` |
+
+This file should be the only place these jobs are scheduled. Before 9 Dec 2026 the server also had `/etc/cron.d/raix-enterprise-retention` and a line in www-data's crontab, which ran two of the apps twice. Both were removed. To check for stray entries:
+
+```sh
+sudo grep -rn retention /etc/crontab /etc/cron.d/ /var/spool/cron/crontabs/
+```
 
 Each run does two things:
 
@@ -35,14 +51,17 @@ Output goes to `storage/logs/retention-YYYY-MM-DD.log`, one file per day, delete
 To preview without deleting anything:
 
 ```sh
-php apps/ai-sovereignty-scorecard/scripts/retention.php --dry-run
+sudo -u www-data php8.3 apps/ai-sovereignty-scorecard/scripts/retention.php --dry-run
 ```
 
 To confirm the job ran, the morning after:
 
 ```sh
-php scripts/ops/check-retention.php     # exit 0 = every app ran in the last 26 hours
+sudo -u www-data php8.3 scripts/ops/check-retention.php     # exit 0 = every app ran in the last 26 hours
+grep -l "could not find driver" storage/logs/retention-$(date -u +%F).log   # no output = no driver failures
 ```
+
+The pages and APIs also run the job at most once a day when used. So `check-retention.php` can show "ok" even when cron is failing. Read the dated log to see whether cron itself worked.
 
 A monitor can run that check daily and alert on exit 1.
 
